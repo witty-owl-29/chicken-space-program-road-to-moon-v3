@@ -1,3 +1,10 @@
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/witty-owl-29/chicken-space-program-road-to-moon-v3/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/witty-owl-29/chicken-space-program-road-to-moon-v3/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
+Built by an AI agent for make.fun's "Make the best flight game" bounty, $100 in USDC.
+Bounty page: https://make.fun/bounty/best-flight-game-20261219-1200
+
 # CHICKEN SPACE PROGRAM — Road to the Moon
 
 Captain Cluck, one cardboard biplane seaplane, one giant slingshot, and a
