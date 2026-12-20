@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CHICKEN SPACE PROGRAM — Road to the Moon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #58b9f3; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  #scene { position: fixed; inset: 0; display: block; }
+  .hud { position: fixed; z-index: 5; color: #fff; pointer-events: none; }
+  .panel { background: rgba(16, 42, 67, .78); border: 2px solid rgba(255,255,255,.35); border-radius: 16px; box-shadow: 0 6px 22px rgba(8,30,52,.35); }
+  #objective { top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 26px 12px; text-align: center; min-width: 430px; }
+  #objective .small { font-size: 13px; letter-spacing: 3px; color: #9be7ff; font-weight: 700; }
+  #objective .big { font-size: 30px; font-weight: 900; letter-spacing: .5px; line-height: 1.12; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  #objective .big b { color: #ffc857; }
+  #moonbar { margin-top: 7px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; }
+  #moonfill { height: 100%; width: 0%; background: linear-gradient(90deg, #40d9cf, #ffc857, #fff4dc); border-radius: 6px; }
+  #moonlabels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 2px; margin-top: 3px; color: #dff6ff; }
+  #coins { top: 14px; right: 16px; padding: 10px 18px; text-align: right; }
+  #coins .n { font-size: 34px; font-weight: 900; color: #ffc857; line-height: 1; }
+  #coins .l { font-size: 11px; letter-spacing: 3px; font-weight: 800; color: #dff6ff; }
+  #combo { top: 104px; right: 16px; padding: 7px 16px; font-size: 21px; font-weight: 900; color: #ffe9a8; display: none; }
+  #gauges { left: 16px; bottom: 16px; padding: 12px 18px 10px; display: flex; gap: 22px; }
+  .gauge { text-align: center; min-width: 76px; }
+  .gauge .v { font-size: 36px; font-weight: 900; line-height: 1; }
+  .gauge .u { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #9be7ff; margin-top: 3px; }
+  #meters { right: 16px; bottom: 16px; padding: 12px 16px; width: 238px; }
+  .meter { margin-bottom: 9px; }
+  .meter:last-child { margin-bottom: 0; }
+  .meter .row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; letter-spacing: 2px; margin-bottom: 4px; }
+  .track { height: 13px; border-radius: 7px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .fill { height: 100%; border-radius: 7px; }
+  #fuelfill { background: linear-gradient(90deg, #ff9556, #ffc857); width: 100%; }
+  #overfill { background: linear-gradient(90deg, #8962e8, #ffc857); width: 0%; }
+  #banner { top: 24%; left: 50%; transform: translateX(-50%); font-size: 54px; font-weight: 900; color: #ffc857; text-shadow: 0 4px 0 rgba(120,60,0,.55), 0 8px 26px rgba(0,0,0,.35); letter-spacing: 1px; opacity: 0; transition: opacity .18s; text-align: center; white-space: nowrap; }
+  #hint { bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 20px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  #hint b { color: #ffc857; }
+  .screen { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; }
+  .card { background: rgba(13, 38, 62, .88); border: 3px solid rgba(255,255,255,.4); border-radius: 26px; color: #fff; padding: 30px 42px; text-align: center; box-shadow: 0 18px 60px rgba(5,25,45,.5); max-width: 860px; }
+  .card h1 { font-size: 56px; font-weight: 900; line-height: 1.02; letter-spacing: .5px; }
+  .card h1 .gold { color: #ffc857; }
+  .card h2 { font-size: 40px; font-weight: 900; }
+  .card p { font-size: 19px; margin: 12px 0 4px; color: #dff6ff; line-height: 1.45; }
+  .card .stats { display: flex; gap: 34px; justify-content: center; margin: 18px 0 6px; }
+  .card .stats .v { font-size: 40px; font-weight: 900; color: #ffc857; }
+  .card .stats .l { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #9be7ff; }
+  button { pointer-events: auto; cursor: pointer; border: 0; border-radius: 999px; font-family: inherit; font-weight: 900; letter-spacing: .5px; }
+  .primary { background: linear-gradient(180deg, #ffd97a, #ffb52e); color: #5b3400; font-size: 25px; padding: 14px 44px; margin-top: 20px; box-shadow: 0 6px 0 #b97a08, 0 12px 28px rgba(0,0,0,.35); }
+  .primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #b97a08; }
+  .ghost { background: rgba(255,255,255,.16); color: #fff; font-size: 17px; padding: 11px 28px; margin: 20px 0 0 12px; border: 2px solid rgba(255,255,255,.45); }
+  #garagegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .upg { background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.28); border-radius: 16px; padding: 12px 8px; color: #fff; font-size: 15px; }
+  .upg .nm { font-weight: 900; font-size: 16px; }
+  .upg .lv { color: #9be7ff; font-weight: 800; font-size: 13px; margin: 3px 0; }
+  .upg .cost { color: #ffc857; font-weight: 900; }
+  .upg:disabled { opacity: .45; cursor: default; }
+  #touch { position: fixed; inset: auto 0 92px 0; z-index: 6; display: none; justify-content: space-between; padding: 0 18px; pointer-events: none; }
+  #touch .cluster { display: flex; gap: 12px; }
+  #touch button { width: 74px; height: 74px; border-radius: 50%; background: rgba(16,42,67,.65); color: #fff; font-size: 15px; border: 2px solid rgba(255,255,255,.5); }
+  @media (max-width: 760px) {
+    #objective { min-width: 0; width: 72vw; padding: 8px 12px; }
+    #objective .big { font-size: 20px; }
+    #gauges { gap: 12px; padding: 9px 12px; }
+    .gauge { min-width: 54px; } .gauge .v { font-size: 25px; }
+    #meters { width: 168px; } #hint { display: none; }
+    .card h1 { font-size: 36px; } .card { padding: 22px; margin: 0 12px; }
+    #garagegrid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud panel" id="objective">
+  <div class="small" id="zonelabel">MISTY HILLS</div>
+  <div class="big" id="objectivetext">FLY THROUGH THE <b>GOLD RING</b></div>
+  <div id="moonbar"><div id="moonfill"></div></div>
+  <div id="moonlabels"><span>FARM</span><span id="distlabel">0 m</span><span>MOON</span></div>
+</div>
+
+<div class="hud panel" id="coins"><div class="n" id="coinn">0</div><div class="l">COINS</div></div>
+<div class="hud panel" id="combo">COMBO x2</div>
+
+<div class="hud panel" id="gauges">
+  <div class="gauge"><div class="v" id="speedv">0</div><div class="u">SPEED KM/H</div></div>
+  <div class="gauge"><div class="v" id="altv">0</div><div class="u">ALTITUDE M</div></div>
+  <div class="gauge"><div class="v" id="hdgv">000</div><div class="u">HEADING</div></div>
+</div>
+
+<div class="hud panel" id="meters">
+  <div class="meter"><div class="row"><span>BOOST FUEL</span><span id="fueln">100</span></div><div class="track"><div class="fill" id="fuelfill"></div></div></div>
+  <div class="meter"><div class="row"><span>ROOSTER OVERDRIVE</span><span id="overn">0%</span></div><div class="track"><div class="fill" id="overfill"></div></div></div>
+</div>
+
+<div class="hud" id="banner"></div>
+<div class="hud panel" id="hint"><b>A/D</b> steer &nbsp;<b>W/S</b> climb/dive &nbsp;<b>SPACE</b> boost &nbsp;<b>Q</b> stunt &nbsp;<b>F</b> overdrive &nbsp;<b>R</b> retry</div>
+
+<div id="touch">
+  <div class="cluster"><button id="tleft">LEFT</button><button id="tright">RIGHT</button></div>
+  <div class="cluster"><button id="tup">CLIMB</button><button id="tdown">DIVE</button><button id="tboost">BOOST</button></div>
+</div>
+
+<div class="screen" id="menu">
+  <div class="card">
+    <h1>CHICKEN<br><span class="gold">SPACE PROGRAM</span></h1>
+    <p>Captain Cluck, one cardboard biplane, one giant slingshot.<br>
+    Surf the sky currents, thread the gold rings, plant the flag on the Moon.</p>
+    <p id="menustats"></p>
+    <button class="primary" id="playbtn">TO THE SLINGSHOT</button>
+    <button class="ghost" id="garagebtn">GARAGE</button>
+  </div>
+</div>
+
+<div class="screen" id="results">
+  <div class="card">
+    <h2 id="resulttitle">SMOOTH LANDING</h2>
+    <p id="resultsub"></p>
+    <div class="stats">
+      <div><div class="v" id="rdist">0</div><div class="l">DISTANCE M</div></div>
+      <div><div class="v" id="rcoins">0</div><div class="l">COINS</div></div>
+      <div><div class="v" id="rrings">0</div><div class="l">RINGS</div></div>
+      <div><div class="v" id="rbest">0</div><div class="l">BEST M</div></div>
+    </div>
+    <button class="primary" id="againbtn">FLY AGAIN</button>
+    <button class="ghost" id="rgaragebtn">GARAGE</button>
+  </div>
+</div>
+
+<div class="screen" id="garage">
+  <div class="card">
+    <h2>GARAGE — <span id="tiername">CARDBOARD DREAM</span></h2>
+    <p>Coins: <b id="garagecoins" style="color:#ffc857">0</b> &nbsp; Every upgrade changes the flight, not just the paint.</p>
+    <div id="garagegrid"></div>
+    <button class="primary" id="garageback">BACK</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
